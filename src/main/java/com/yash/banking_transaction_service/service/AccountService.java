@@ -1,17 +1,20 @@
 package com.yash.banking_transaction_service.service;
 
 import com.yash.banking_transaction_service.dto.AccountResponse;
-import com.yash.banking_transaction_service.dto.CreateAccountRequest;
 import com.yash.banking_transaction_service.dto.DepositRequest;
 import com.yash.banking_transaction_service.entity.Account;
+import com.yash.banking_transaction_service.entity.User;
 import com.yash.banking_transaction_service.enums.AccountStatus;
 import com.yash.banking_transaction_service.enums.AuditAction;
 import com.yash.banking_transaction_service.enums.AuditStatus;
 import com.yash.banking_transaction_service.exceptions.account.AccountNotFoundException;
 import com.yash.banking_transaction_service.exceptions.account.AccountStateException;
+import com.yash.banking_transaction_service.exceptions.user.UserNotFoundException;
 import com.yash.banking_transaction_service.generator.AccountNumberGenerator;
 import com.yash.banking_transaction_service.mapper.AccountMapper;
 import com.yash.banking_transaction_service.repository.AccountRepository;
+import com.yash.banking_transaction_service.repository.UserRepository;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,24 +25,32 @@ public class AccountService {
     private final AccountMapper accountMapper;
     private final AccountNumberGenerator accountNumberGenerator;
     private final AuditService auditService;
+    private final UserRepository userRepository;
 
     public AccountService(
             AccountRepository accountRepository,
             AccountMapper accountMapper,
             AccountNumberGenerator accountNumberGenerator,
-            AuditService auditService
+            AuditService auditService,
+            UserRepository userRepository
     ) {
         this.accountRepository = accountRepository;
         this.accountMapper = accountMapper;
         this.accountNumberGenerator = accountNumberGenerator;
         this.auditService = auditService;
+        this.userRepository = userRepository;
     }
 
     @Transactional
-    public AccountResponse createAccount(CreateAccountRequest request) {
+    public AccountResponse createAccount() {
+
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication().getName();
+        User user = userRepository.findByEmail(email).orElseThrow(()-> new UserNotFoundException());
 
         String accountNumber = accountNumberGenerator.generate();
-        Account account = new Account(request.ownerName(), accountNumber, request.email());
+
+        Account account = new Account(user,accountNumber);
         Account savedAccount = accountRepository.save(account);
 
         auditService.record(

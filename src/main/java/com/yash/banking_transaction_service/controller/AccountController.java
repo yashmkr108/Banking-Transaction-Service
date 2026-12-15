@@ -1,7 +1,6 @@
 package com.yash.banking_transaction_service.controller;
 
 import com.yash.banking_transaction_service.dto.AccountResponse;
-import com.yash.banking_transaction_service.dto.CreateAccountRequest;
 import com.yash.banking_transaction_service.dto.DepositRequest;
 import com.yash.banking_transaction_service.service.AccountService;
 import jakarta.validation.Valid;
@@ -18,8 +17,8 @@ public class AccountController {
     }
 
     @PostMapping
-    public AccountResponse createAccount(@Valid @RequestBody CreateAccountRequest request) {
-        return accountService.createAccount(request);
+    public AccountResponse createAccount() {
+        return accountService.createAccount();
     }
 
     @GetMapping("/{accountNumber}")

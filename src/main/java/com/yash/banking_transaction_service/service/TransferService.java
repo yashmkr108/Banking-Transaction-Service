@@ -177,7 +177,7 @@ public class TransferService {
         TransferCompletedEmailPayload payload = new TransferCompletedEmailPayload(
                 transfer.getReference(),
                 destinationAccount.getAccountNumber(),
-                destinationAccount.getEmail(),
+                destinationAccount.getUser().getEmail(),
                 transfer.getAmount()
         );
 

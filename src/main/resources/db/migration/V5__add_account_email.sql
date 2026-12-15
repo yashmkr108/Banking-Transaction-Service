@@ -1,2 +1,2 @@
 ALTER TABLE account
-    ADD COLUMN email VARCHAR(255);
+    ADD COLUMN email VARCHAR(255) NOT NULL;
