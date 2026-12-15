@@ -1,4 +1,4 @@
-package com.yash.banking_transaction_service.security;
+package com.yash.banking_transaction_service.security.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,6 +12,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http){
 
         http
+                .securityMatcher("/api/auth/**")
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth ->
                         auth

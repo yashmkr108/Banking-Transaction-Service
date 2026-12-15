@@ -1,12 +1,15 @@
 package com.yash.banking_transaction_service.exceptions;
 
 import com.yash.banking_transaction_service.dto.ErrorResponse;
+import com.yash.banking_transaction_service.dto.ErrorValidationResponse;
 import com.yash.banking_transaction_service.exceptions.account.*;
 import com.yash.banking_transaction_service.exceptions.idempotency.IdempotencyConflictException;
 import com.yash.banking_transaction_service.exceptions.idempotency.IdempotencyInProgressException;
 import com.yash.banking_transaction_service.exceptions.transfer.InvalidTransferStatusException;
 import com.yash.banking_transaction_service.exceptions.transfer.SameAccountTransferException;
 import com.yash.banking_transaction_service.exceptions.transfer.TransferNotFoundException;
+import com.yash.banking_transaction_service.exceptions.user.UserAlreadyExists;
+import com.yash.banking_transaction_service.exceptions.user.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -21,13 +24,13 @@ import java.util.*;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ErrorValidationResponse> handleValidationException(MethodArgumentNotValidException ex) {
 
         Map<String, List<String>> errors = new HashMap<>();
 
         ex.getBindingResult().getFieldErrors().forEach(error -> errors.computeIfAbsent(error.getField(), key -> new ArrayList<>()).add(error.getDefaultMessage()));
 
-        ErrorResponse errorResponse = new ErrorResponse(
+        ErrorValidationResponse errorResponse = new ErrorValidationResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Validation failed",
                 errors,
@@ -42,7 +45,6 @@ public class GlobalExceptionHandler {
         ErrorResponse errorResponse = new ErrorResponse(
                 HttpStatus.NOT_FOUND.value(),
                 ex.getMessage(),
-                Collections.emptyMap(),
                 Instant.now()
         );
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
@@ -53,7 +55,6 @@ public class GlobalExceptionHandler {
         ErrorResponse errorResponse = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 ex.getMessage(),
-                Collections.emptyMap(),
                 Instant.now()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
@@ -64,7 +65,6 @@ public class GlobalExceptionHandler {
         ErrorResponse response = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 ex.getMessage(),
-                Collections.emptyMap(),
                 Instant.now()
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
@@ -75,7 +75,6 @@ public class GlobalExceptionHandler {
         ErrorResponse response = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 ex.getMessage(),
-                Collections.emptyMap(),
                 Instant.now()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
@@ -86,7 +85,6 @@ public class GlobalExceptionHandler {
         ErrorResponse response = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 ex.getMessage(),
-                Collections.emptyMap(),
                 Instant.now()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
@@ -97,7 +95,6 @@ public class GlobalExceptionHandler {
         ErrorResponse response = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 ex.getMessage(),
-                Collections.emptyMap(),
                 Instant.now()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
@@ -108,7 +105,6 @@ public class GlobalExceptionHandler {
         ErrorResponse response = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 ex.getMessage(),
-                Collections.emptyMap(),
                 Instant.now()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
@@ -119,7 +115,6 @@ public class GlobalExceptionHandler {
         ErrorResponse response = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 ex.getMessage(),
-                Collections.emptyMap(),
                 Instant.now()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
@@ -130,7 +125,6 @@ public class GlobalExceptionHandler {
         ErrorResponse response = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 ex.getMessage(),
-                Collections.emptyMap(),
                 Instant.now()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
@@ -141,7 +135,6 @@ public class GlobalExceptionHandler {
         ErrorResponse response = new ErrorResponse(
                 HttpStatus.NOT_FOUND.value(),
                 ex.getMessage(),
-                Collections.emptyMap(),
                 Instant.now()
         );
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
@@ -157,6 +150,26 @@ public class GlobalExceptionHandler {
                         "header", ex.getHeaderName()
                 )
         );
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotFoundException(UserNotFoundException ex){
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                ex.getMessage(),
+                Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(UserAlreadyExists.class)
+    public ResponseEntity<ErrorResponse> handleUserAlreadyExists(UserAlreadyExists ex){
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                ex.getMessage(),
+                Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
 }
