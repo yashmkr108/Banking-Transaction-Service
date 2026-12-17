@@ -1,6 +1,8 @@
 package com.yash.banking_transaction_service.security.controller;
 
 import com.yash.banking_transaction_service.dto.UserResponse;
+import com.yash.banking_transaction_service.security.dto.LoginRequest;
+import com.yash.banking_transaction_service.security.dto.LoginResponse;
 import com.yash.banking_transaction_service.security.dto.RegistrationRequest;
 import com.yash.banking_transaction_service.security.service.AuthService;
 import jakarta.validation.Valid;
@@ -21,5 +23,10 @@ public class AuthController {
     @PostMapping("/register")
     public UserResponse register(@Valid @RequestBody RegistrationRequest request){
         return authService.register(request);
+    }
+
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request){
+        return authService.login(request);
     }
 }
