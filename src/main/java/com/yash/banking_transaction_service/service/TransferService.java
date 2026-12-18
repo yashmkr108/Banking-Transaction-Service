@@ -20,7 +20,10 @@ import com.yash.banking_transaction_service.mapper.TransferMapper;
 import com.yash.banking_transaction_service.repository.AccountRepository;
 import com.yash.banking_transaction_service.repository.LedgerEntryRepository;
 import com.yash.banking_transaction_service.repository.TransferRepository;
+import com.yash.banking_transaction_service.repository.UserRepository;
 import com.yash.banking_transaction_service.service.outbox.OutboxService;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
@@ -67,7 +70,7 @@ public class TransferService {
     }
 
     @Transactional
-    public TransferResponse createTransfer(CreateTransferRequest request, String idempotencyKey) {
+    public TransferResponse createTransfer(CreateTransferRequest request, String idempotencyKey, String authenticatedEmail) {
 
         String fingerprint = fingerprintGenerator.generate(request);
 
@@ -85,8 +88,14 @@ public class TransferService {
             throw new SameAccountTransferException();
         }
 
-        Account sourceAccount = accountRepository.findByAccountNumberForUpdate(sourceAccountNumber)
-                .orElseThrow(() -> new AccountNotFoundException(sourceAccountNumber));
+        Account sourceAccount = accountRepository
+                .findByAccountNumberAndUserEmailForUpdate(
+                        sourceAccountNumber,
+                        authenticatedEmail
+                )
+                .orElseThrow(() -> new AccessDeniedException(
+                        "You are not authorized to transfer from this account"
+                ));
         Account destinationAccount = accountRepository.findByAccountNumber(destinationAccountNumber)
                 .orElseThrow(() -> new AccountNotFoundException(destinationAccountNumber));
 

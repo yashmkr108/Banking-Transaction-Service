@@ -9,5 +9,8 @@ public enum AuditAction {
 
     TRANSFER_CREATED,
     TRANSFER_COMPLETED,
-    TRANSFER_FAILED
+    TRANSFER_FAILED,
+
+    DEPOSIT,
+    WITHDRAWAL
 }

@@ -4,17 +4,23 @@ import com.yash.banking_transaction_service.dto.CreateTransferRequest;
 import com.yash.banking_transaction_service.dto.TransferResponse;
 import com.yash.banking_transaction_service.entity.IdempotencyRecord;
 import com.yash.banking_transaction_service.entity.Transfer;
+import com.yash.banking_transaction_service.entity.User;
 import com.yash.banking_transaction_service.enums.IdempotencyStatus;
 import com.yash.banking_transaction_service.enums.TransferStatus;
 import com.yash.banking_transaction_service.exceptions.idempotency.IdempotencyConflictException;
 import com.yash.banking_transaction_service.exceptions.idempotency.IdempotencyInProgressException;
 import com.yash.banking_transaction_service.exceptions.transfer.TransferExecutionException;
+import com.yash.banking_transaction_service.exceptions.user.UserNotFoundException;
 import com.yash.banking_transaction_service.generator.RequestFingerprintGenerator;
 import com.yash.banking_transaction_service.mapper.TransferMapper;
+import com.yash.banking_transaction_service.repository.UserRepository;
 import com.yash.banking_transaction_service.service.IdempotencyService;
 import com.yash.banking_transaction_service.service.TransferService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -29,7 +35,8 @@ public class TransferOrchestrator {
             TransferService transferService,
             IdempotencyService idempotencyService,
             RequestFingerprintGenerator fingerprintGenerator,
-            TransferMapper transferMapper
+            TransferMapper transferMapper,
+            UserRepository userRepository
     ) {
         this.transferService = transferService;
         this.idempotencyService = idempotencyService;
@@ -37,7 +44,15 @@ public class TransferOrchestrator {
         this.transferMapper = transferMapper;
     }
 
-    public TransferResponse createAndExecute(String idempotencyKey, CreateTransferRequest request) {
+    public TransferResponse createAndExecute(Authentication authentication, String idempotencyKey, CreateTransferRequest request) {
+
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                authentication instanceof AnonymousAuthenticationToken) {
+            throw new AccessDeniedException("User is not authenticated");
+        }
+
+        String email = authentication.getName();
 
         String fingerprint =
                 fingerprintGenerator.generate(request);
@@ -46,10 +61,9 @@ public class TransferOrchestrator {
 
         try {
 
-            transfer = transferService.createTransfer(request, idempotencyKey);
+            transfer = transferService.createTransfer(request, idempotencyKey, email);
 
-        }
-        catch (DataIntegrityViolationException e) {
+        } catch (DataIntegrityViolationException e) {
             // Request arrive with same idempotency key
 
             IdempotencyRecord existing =

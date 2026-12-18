@@ -1,4 +1,4 @@
-package com.yash.banking_transaction_service.security.dto;
+package com.yash.banking_transaction_service.security.auth.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
