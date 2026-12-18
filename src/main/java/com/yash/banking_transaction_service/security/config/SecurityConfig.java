@@ -1,5 +1,7 @@
 package com.yash.banking_transaction_service.security.config;
 
+import com.yash.banking_transaction_service.security.exception.CustomAccessDeniedHandler;
+import com.yash.banking_transaction_service.security.exception.CustomAuthenticationEntryPoint;
 import com.yash.banking_transaction_service.security.jwt.JwtAuthenticationFilter;
 import com.yash.banking_transaction_service.security.jwt.JwtService;
 import com.yash.banking_transaction_service.security.userDetails.CustomUserDetailsService;
@@ -21,11 +23,20 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
-    public SecurityFilterChain authFilterChain(HttpSecurity http){
+    public SecurityFilterChain authFilterChain(HttpSecurity http,
+                                               CustomAuthenticationEntryPoint customAuthenticationEntryPoint,
+                                               CustomAccessDeniedHandler customAccessDeniedHandler,
+                                               JwtAuthenticationFilter jwtAuthenticationFilter
+    ) {
 
         http
                 .securityMatcher("/api/auth/**")
                 .csrf(csrf -> csrf.disable())
+
+                .exceptionHandling(exception -> exception
+                        .accessDeniedHandler(customAccessDeniedHandler)
+                        .authenticationEntryPoint(customAuthenticationEntryPoint)
+                )
                 .authorizeHttpRequests(auth ->
                         auth
                                 .requestMatchers(
@@ -34,7 +45,12 @@ public class SecurityConfig {
                                         "/api/auth/register",
                                         "/api/auth/refresh"
                                 ).permitAll()
-                                .anyRequest().authenticated());
+                                .anyRequest().authenticated())
+                .addFilterBefore(
+                        jwtAuthenticationFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                );
+
 
         return http.build();
     }
@@ -43,12 +59,18 @@ public class SecurityConfig {
     @Order(2)
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            JwtAuthenticationFilter jwtAuthenticationFilter
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            CustomAccessDeniedHandler customAccessDeniedHandler,
+            CustomAuthenticationEntryPoint customAuthenticationEntryPoint
     ) throws Exception {
 
         http
                 .securityMatcher("/api/**")
                 .csrf(csrf -> csrf.disable())
+                .exceptionHandling(exception -> exception
+                        .accessDeniedHandler(customAccessDeniedHandler)
+                        .authenticationEntryPoint(customAuthenticationEntryPoint)
+                )
                 .authorizeHttpRequests(auth ->
                         auth
                                 .requestMatchers(
@@ -69,10 +91,16 @@ public class SecurityConfig {
 
     @Bean
     @Order(3)
-    public SecurityFilterChain fallbackFilterChain(HttpSecurity http)
+    public SecurityFilterChain fallbackFilterChain(HttpSecurity http,
+                                                   CustomAccessDeniedHandler customAccessDeniedHandler,
+                                                   CustomAuthenticationEntryPoint customAuthenticationEntryPoint)
             throws Exception {
 
         http
+                .exceptionHandling(exception -> exception
+                        .accessDeniedHandler(customAccessDeniedHandler)
+                        .authenticationEntryPoint(customAuthenticationEntryPoint)
+                )
                 .authorizeHttpRequests(auth ->
                         auth.anyRequest().denyAll()
                 );
@@ -84,19 +112,19 @@ public class SecurityConfig {
     public JwtAuthenticationFilter jwtAuthenticationFilter(
             CustomUserDetailsService userDetailsService,
             JwtService jwtService
-    ){
-        return new JwtAuthenticationFilter(userDetailsService,jwtService);
+    ) {
+        return new JwtAuthenticationFilter(userDetailsService, jwtService);
     }
 
     @Bean
-    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(JwtAuthenticationFilter filter){
+    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(JwtAuthenticationFilter filter) {
         FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
         registration.setEnabled(false);
         return registration;
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration){
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) {
         return configuration.getAuthenticationManager();
     }
 }
