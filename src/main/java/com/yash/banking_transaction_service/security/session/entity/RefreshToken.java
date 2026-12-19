@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "refresh_tokens")
+@Table(name = "refresh_token")
 @NoArgsConstructor
 @Getter
 public class RefreshToken {
@@ -26,8 +26,8 @@ public class RefreshToken {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name = "expires_at", nullable = false)
-    private Instant expiresAt;
+    @Column(name = "expired_at", nullable = false)
+    private Instant expiredAt;
 
     @Column(name = "consumed_at")
     private Instant consumedAt;
@@ -42,11 +42,11 @@ public class RefreshToken {
     public RefreshToken(
             AuthSession session,
             String tokenHash,
-            Instant expiresAt
+            Instant expiredAt
     ) {
         this.session = session;
         this.tokenHash = tokenHash;
-        this.expiresAt = expiresAt;
+        this.expiredAt = expiredAt;
     }
 
     @PrePersist
@@ -56,10 +56,6 @@ public class RefreshToken {
 
     public void setConsumedAt(Instant consumedAt) {
         this.consumedAt = consumedAt;
-    }
-
-    public void setRevokedAt(Instant revokedAt) {
-        this.revokedAt = revokedAt;
     }
 
     public void setReplacedBy(RefreshToken replacedBy) {

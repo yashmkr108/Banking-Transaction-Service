@@ -79,6 +79,7 @@ public class SecurityConfig {
                                         "/api/accounts/*/block",
                                         "/api/accounts/*/close"
                                 ).hasRole("ADMIN")
+                                .requestMatchers("/api/accounts/*/deposit").permitAll()
                                 .anyRequest().authenticated()
                 )
                 .addFilterBefore(

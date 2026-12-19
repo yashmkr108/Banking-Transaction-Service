@@ -12,6 +12,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.SQLOutput;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -56,7 +57,7 @@ public class RefreshTokenService {
         );
 
         refreshTokenRepository.save(refreshToken);
-        return tokenHash;
+        return rawToken;
     }
 
     @Transactional
@@ -68,7 +69,7 @@ public class RefreshTokenService {
 
         Long tokenUserId = initialToken.getSession().getUser().getId();
 
-        if(tokenUserId.equals(userId)){
+        if(!tokenUserId.equals(userId)){
             throw new AccessDeniedException("Refresh token does not belong to this user");
         }
 
@@ -105,7 +106,7 @@ public class RefreshTokenService {
         String tokenHash = refreshTokenGenerator.hashToken(rawToken);
         RefreshToken initialToken = refreshTokenRepository.findByTokenHash(tokenHash)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Invalid refresh token"
+                        "Invalid refresh token 1"
                 ));
 
         UUID sessionId = initialToken.getSession().getId();
@@ -118,7 +119,7 @@ public class RefreshTokenService {
 
         RefreshToken refreshToken = refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Invalid refresh token"
+                        "Invalid refresh token 2"
                 ));
 
         Instant now = Instant.now();
@@ -143,7 +144,7 @@ public class RefreshTokenService {
             );
         }
 
-        if (!refreshToken.getExpiresAt().isAfter(now)) {
+        if (!refreshToken.getExpiredAt().isAfter(now)) {
             throw new IllegalArgumentException(
                     "Refresh token expired"
             );
@@ -159,7 +160,7 @@ public class RefreshTokenService {
             );
         }
 
-        if (!session.getExpiresAt().isAfter(now)) {
+        if (!session.getExpiredAt().isAfter(now)) {
             throw new IllegalArgumentException(
                     "Session expired"
             );
@@ -184,7 +185,7 @@ public class RefreshTokenService {
         refreshToken.setReplacedBy(newToken);
 
         session.setLastUsedAt(now);
-        session.setExpiresAt(newExpiry);
+        session.setExpiredAt(newExpiry);
 
         return new RotatedRefreshToken(
                 newRawToken,

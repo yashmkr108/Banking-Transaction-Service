@@ -27,22 +27,22 @@ public class AuthSession {
     @Column(name = "last_used_at", nullable = false)
     private Instant lastUsedAt;
 
-    @Column(name = "expires_at", nullable = false)
-    private Instant expiresAt;
+    @Column(name = "expired_at", nullable = false)
+    private Instant expiredAt;
 
     @Column(name = "revoked_at")
     private Instant revokedAt;
 
-    public AuthSession(User user, Instant expiresAt) {
+    public AuthSession(User user, Instant expiredAt) {
         this.user = user;
-        this.expiresAt = expiresAt;
+        this.expiredAt = expiredAt;
     }
 
     @PrePersist
     public void onCreate() {
         Instant now = Instant.now();
-        this.createdAt = createdAt;
-        this.lastUsedAt = lastUsedAt;
+        this.createdAt = now;
+        this.lastUsedAt = now;
     }
 
     public void setRevokedAt(Instant revokedAt) {
@@ -53,7 +53,7 @@ public class AuthSession {
         this.lastUsedAt = lastUsedAt;
     }
 
-    public void setExpiresAt(Instant expiresAt) {
-        this.expiresAt = expiresAt;
+    public void setExpiredAt(Instant expiredAt) {
+        this.expiredAt = expiredAt;
     }
 }
