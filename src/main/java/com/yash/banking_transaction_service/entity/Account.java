@@ -43,7 +43,7 @@ public class Account {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    public Account(User user, String accountNumber) {
+    public Account(User user, String accountNumber) { //
         this.user = user;
         this.accountNumber = accountNumber;
         this.balance = BigDecimal.ZERO;
@@ -74,7 +74,7 @@ public class Account {
         updatedAt = Instant.now();
     }
 
-    public void deposit(BigDecimal amount) {
+    public void deposit(BigDecimal amount) { //
         validateAmount(amount);
         balance = balance.add(amount);
         updatedAt = Instant.now();
