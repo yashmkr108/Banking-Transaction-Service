@@ -80,7 +80,7 @@ public class Account {
         updatedAt = Instant.now();
     }
 
-    public void reserve(BigDecimal amount) {
+    public void reserve(BigDecimal amount) { //
         validateAmount(amount);
         if (reservedBalance.add(amount).compareTo(balance) > 0) {
             throw new InsufficientAvailableBalanceException();
@@ -89,7 +89,7 @@ public class Account {
         updatedAt = Instant.now();
     }
 
-    public void settleDebit(BigDecimal amount) {
+    public void settleDebit(BigDecimal amount) {//
         validateAmount(amount);
         if (reservedBalance.compareTo(amount) < 0) {
             throw new InsufficientReservedBalanceException();
