@@ -12,7 +12,7 @@ import java.time.Instant;
 @Getter
 @NoArgsConstructor
 @Table(name = "ledger_entry")
-public class LedgerEntry {
+public class Ledger {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,7 +36,7 @@ public class LedgerEntry {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    public LedgerEntry(
+    public Ledger(
             Transfer transfer,
             Account account,
             LedgerEntryType type,

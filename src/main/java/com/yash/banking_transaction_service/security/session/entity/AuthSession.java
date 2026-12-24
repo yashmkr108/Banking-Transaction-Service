@@ -39,7 +39,7 @@ public class AuthSession {
     }
 
     @PrePersist
-    public void onCreate() {
+    private void onCreate() {
         Instant now = Instant.now();
         this.createdAt = now;
         this.lastUsedAt = now;

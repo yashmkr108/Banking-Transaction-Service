@@ -50,7 +50,7 @@ public class RefreshToken {
     }
 
     @PrePersist
-    protected void onCreate() {
+    private void onCreate() {
         this.createdAt = Instant.now();
     }
 

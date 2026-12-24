@@ -90,16 +90,4 @@ public class OutboxEvent {
         lockedBy = null;
         lockedAt = null;
     }
-
-    public void markFailed() {
-        if (status != OutboxStatus.PROCESSING) {
-            throw new IllegalStateException(
-                    "Only processing events can be failed"
-            );
-        }
-
-        status = OutboxStatus.FAILED;
-        lockedBy = null;
-        lockedAt = null;
-    }
 }

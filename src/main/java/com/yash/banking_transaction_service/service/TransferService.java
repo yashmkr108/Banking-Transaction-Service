@@ -5,7 +5,7 @@ import com.yash.banking_transaction_service.dto.TransferCompletedEmailPayload;
 import com.yash.banking_transaction_service.dto.TransferResponse;
 import com.yash.banking_transaction_service.entity.Account;
 import com.yash.banking_transaction_service.entity.IdempotencyRecord;
-import com.yash.banking_transaction_service.entity.LedgerEntry;
+import com.yash.banking_transaction_service.entity.Ledger;
 import com.yash.banking_transaction_service.entity.Transfer;
 import com.yash.banking_transaction_service.enums.*;
 import com.yash.banking_transaction_service.exceptions.account.AccountNotFoundException;
@@ -20,10 +20,8 @@ import com.yash.banking_transaction_service.mapper.TransferMapper;
 import com.yash.banking_transaction_service.repository.AccountRepository;
 import com.yash.banking_transaction_service.repository.LedgerEntryRepository;
 import com.yash.banking_transaction_service.repository.TransferRepository;
-import com.yash.banking_transaction_service.repository.UserRepository;
 import com.yash.banking_transaction_service.service.outbox.OutboxService;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
@@ -175,8 +173,8 @@ public class TransferService {
         sourceAccount.settleDebit(transfer.getAmount());
         destinationAccount.settleCredit(transfer.getAmount());
 
-        LedgerEntry debitEntry = new LedgerEntry(transfer, sourceAccount, LedgerEntryType.DEBIT, transfer.getAmount());
-        LedgerEntry creditEntry = new LedgerEntry(transfer, destinationAccount, LedgerEntryType.CREDIT, transfer.getAmount());
+        Ledger debitEntry = new Ledger(transfer, sourceAccount, LedgerEntryType.DEBIT, transfer.getAmount());
+        Ledger creditEntry = new Ledger(transfer, destinationAccount, LedgerEntryType.CREDIT, transfer.getAmount());
 
         ledgerEntryRepository.save(debitEntry);
         ledgerEntryRepository.save(creditEntry);
