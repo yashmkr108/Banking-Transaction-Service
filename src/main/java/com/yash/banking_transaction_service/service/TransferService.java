@@ -94,6 +94,7 @@ public class TransferService {
                 .orElseThrow(() -> new AccessDeniedException(
                         "You are not authorized to transfer from this account"
                 ));
+
         Account destinationAccount = accountRepository.findByAccountNumber(destinationAccountNumber)
                 .orElseThrow(() -> new AccountNotFoundException(destinationAccountNumber));
 

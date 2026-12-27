@@ -39,6 +39,16 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
             String email
     );
 
+    @Query("""
+        SELECT a FROM Account a
+        WHERE a.accountNumber = :accountNumber
+        AND a.user.email = :email
+        """)
+    Optional<Account> findByAccountNumberAndUserEmail(
+            String accountNumber,
+            String email
+    );
+
     List<Account> findAllByUser(User user);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
