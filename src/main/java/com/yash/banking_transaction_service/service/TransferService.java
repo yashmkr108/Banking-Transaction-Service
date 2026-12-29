@@ -147,10 +147,6 @@ public class TransferService {
         Account secondAccount = accountRepository.findByIdForUpdate(secondAccountId)
                 .orElseThrow(AccountNotFoundException::new);
 
-        if (transfer.getStatus() != TransferStatus.PENDING) {
-            throw new InvalidTransferStatusException("Transfer status must be PENDING");
-        }
-
         Account sourceAccount;
         Account destinationAccount;
 
