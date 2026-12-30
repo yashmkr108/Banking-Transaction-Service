@@ -55,12 +55,12 @@ public class AccountController {
     }
 
     @PatchMapping("/{accountNumber}/activate")
-    public AccountResponse activateAccount(@PathVariable String accountNumber) {
-        return accountService.activateAccount(accountNumber);
+    public AccountResponse activateAccount(@PathVariable String accountNumber, Authentication authentication) {
+        return accountService.activateAccount(authentication, accountNumber);
     }
 
     @PatchMapping("/{accountNumber}/block")
-    public AccountResponse blockAccount(@PathVariable String accountNumber) {
-        return accountService.blockAccount(accountNumber);
+    public AccountResponse blockAccount(@PathVariable String accountNumber, Authentication authentication) {
+        return accountService.blockAccount(authentication, accountNumber);
     }
 }

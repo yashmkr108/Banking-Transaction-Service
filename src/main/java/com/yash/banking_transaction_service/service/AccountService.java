@@ -57,11 +57,11 @@ public class AccountService {
         }
 
         String email = authentication.getName();
-        User user = userRepository.findByEmail(email).orElseThrow(()-> new UserNotFoundException());
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new UserNotFoundException());
 
         String accountNumber = accountNumberGenerator.generate();
 
-        Account account = new Account(user,accountNumber);
+        Account account = new Account(user, accountNumber);
         Account savedAccount = accountRepository.save(account);
 
         auditService.record(
@@ -74,7 +74,7 @@ public class AccountService {
         return accountMapper.toResponse(savedAccount);
     }
 
-    public List<AccountResponse> getAllAccounts(Authentication authentication){
+    public List<AccountResponse> getAllAccounts(Authentication authentication) {
         if (authentication == null ||
                 !authentication.isAuthenticated() ||
                 authentication instanceof AnonymousAuthenticationToken) {
@@ -105,12 +105,11 @@ public class AccountService {
                 .orElseThrow(UserNotFoundException::new);
 
 
-        Account account = accountRepository.findByAccountNumberAndUser(accountNumber,user)
+        Account account = accountRepository.findByAccountNumberAndUser(accountNumber, user)
                 .orElseThrow(() -> new AccountNotFoundException(accountNumber));
         return accountMapper.toResponse(account);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public AccountResponse closeAccount(Authentication authentication, String accountNumber) {
         if (authentication == null ||
@@ -124,7 +123,7 @@ public class AccountService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(UserNotFoundException::new);
 
-        Account account = accountRepository.findByAccountNumberAndUser(accountNumber,user)
+        Account account = accountRepository.findByAccountNumberAndUser(accountNumber, user)
                 .orElseThrow(() -> new AccountNotFoundException(accountNumber));
 
         if (account.getStatus() == AccountStatus.CLOSED) {
@@ -145,7 +144,13 @@ public class AccountService {
 
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional
-    public AccountResponse activateAccount(String accountNumber) {
+    public AccountResponse activateAccount(Authentication authentication, String accountNumber) {
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                authentication instanceof AnonymousAuthenticationToken) {
+            throw new AccessDeniedException("User is not authenticated");
+        }
+
         Account account = accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> new AccountNotFoundException(accountNumber));
 
@@ -171,7 +176,12 @@ public class AccountService {
 
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional
-    public AccountResponse blockAccount(String accountNumber) {
+    public AccountResponse blockAccount(Authentication authentication, String accountNumber) {
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                authentication instanceof AnonymousAuthenticationToken) {
+            throw new AccessDeniedException("User is not authenticated");
+        }
         Account account = accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> new AccountNotFoundException(accountNumber));
 

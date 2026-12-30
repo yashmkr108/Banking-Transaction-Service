@@ -37,7 +37,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import javax.swing.text.html.Option;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -119,7 +118,9 @@ public class TransferServiceTest {
                     idempotencyKey,
                     fingerprint
             );
+
             Instant now = Instant.now();
+
             TransferResponse expectedResponse = new TransferResponse(
                     reference,
                     "10000001",
