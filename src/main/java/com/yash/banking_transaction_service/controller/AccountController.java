@@ -31,7 +31,7 @@ public class AccountController {
     }
 
     @GetMapping
-    public List<AccountResponse> getByAccountNumber(Authentication authentication) {
+    public List<AccountResponse> getAllAccounts(Authentication authentication) {
         return accountService.getAllAccounts(authentication);
     }
 

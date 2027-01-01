@@ -10,6 +10,7 @@ import com.yash.banking_transaction_service.exceptions.transfer.SameAccountTrans
 import com.yash.banking_transaction_service.exceptions.transfer.TransferNotFoundException;
 import com.yash.banking_transaction_service.exceptions.user.UserAlreadyExists;
 import com.yash.banking_transaction_service.exceptions.user.UserNotFoundException;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -172,4 +173,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(
+            ConstraintViolationException exception
+    ) {
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Validation failed",
+                Instant.now()
+        );
+
+        return ResponseEntity.badRequest().body(response);
+    }
 }

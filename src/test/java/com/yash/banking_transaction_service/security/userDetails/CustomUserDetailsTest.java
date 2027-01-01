@@ -11,7 +11,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class CustomeUserDetailsTest {
+class CustomerUserDetailsTest {
 
     private User user;
     private CustomeUserDetails userDetails;

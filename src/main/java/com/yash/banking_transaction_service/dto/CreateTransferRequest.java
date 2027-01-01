@@ -3,6 +3,7 @@ package com.yash.banking_transaction_service.dto;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 
@@ -16,6 +17,7 @@ public record CreateTransferRequest(
         )
         String destinationAccountNumber,
 
+        @NotNull
         @DecimalMin(
                 value = "0.01",
                 message = "Transfer amount must be at least 0.01"
