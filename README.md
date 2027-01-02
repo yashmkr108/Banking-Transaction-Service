@@ -1,100 +1,176 @@
 # Banking Transaction Service
 
-A production-oriented Spring Boot backend focused on **transactional correctness, concurrency, idempotency, failure recovery, and reliable asynchronous processing**.
+A production-oriented Spring Boot banking backend focused on **transactional correctness, concurrency control, security, idempotency, failure recovery, and reliable asynchronous processing**.
+
+The project explores how financial systems maintain data consistency and security under concurrent requests, duplicate operations, transaction failures, and external service failures.
 
 ## Tech Stack
 
+### Backend
 - Java 21
 - Spring Boot 4
+- Spring Security
 - Spring Data JPA / Hibernate
+- Spring Retry
+- MapStruct
+
+### Database & Infrastructure
 - PostgreSQL
 - Flyway
 - Docker
-- Spring Retry
-- MapStruct
+
+### Security
+- JWT Authentication
+- Refresh Token Mechanism
+- Role-Based Access Control (RBAC)
+- Method-Level Security
+
+### Testing
+- JUnit 5
+- Mockito
+- Spring Boot Test
+- Testcontainers
+- MockMvc
 
 ## Architecture
 
 ```text
 Client
-  ↓
+  |
+  v
+Security Layer
+  |
+  +-- JWT Authentication
+  +-- Authorization (RBAC)
+  +-- Method-Level Security
+  |
+  v
 Transfer API
-  ↓
+  |
+  v
 Idempotency
-  ↓
+  |
+  v
 Transfer Orchestrator
-  ↓
-┌─────────────────────────────┐
-│ Transaction                 │
-│                             │
-│ Account Locking             │
-│ Balance Update              │
-│ Transfer                    │
-│ Ledger Entry                │
-│ Audit Log                   │
-│ Outbox Event                │
-└─────────────────────────────┘
-  ↓
+  |
+  v
++--------------------------------+
+|       Transaction Boundary     |
+|                                |
+|  Account Locking               |
+|  Balance Update                |
+|  Transfer                      |
+|  Ledger Entry                  |
+|  Audit Log                     |
+|  Outbox Event                  |
+|                                |
++--------------------------------+
+  |
+  v
 Commit
-  ↓
+  |
+  v
 Outbox Worker
-  ↓
-External Email
-````
+  |
+  v
+External Email Service
+```
 
 ## Key Features
 
-### Transaction Management
+### 1. Transaction Management
 
-* Atomic transfer execution using `@Transactional`
-* PostgreSQL constraints for financial invariants
-* Flyway-managed schema with `ddl-auto=validate`
+- Atomic transfer execution using `@Transactional`
+- PostgreSQL constraints for financial invariants
+- Flyway-managed schema migrations
+- Hibernate schema validation using `ddl-auto=validate`
+- Consistent balance and ledger updates
 
-### Concurrency Control
+### 2. Concurrency Control
 
-* Pessimistic locking with `PESSIMISTIC_WRITE`
-* Deterministic lock ordering to reduce deadlocks
-* Tested with concurrent requests and high contention
+- Pessimistic locking with `PESSIMISTIC_WRITE`
+- Deterministic lock ordering to reduce deadlocks
+- Protection against concurrent balance modifications
+- Concurrent request handling and high-contention scenarios
 
-### Idempotency
+### 3. Idempotency
 
-* Idempotency keys
-* Request fingerprinting
-* Database-level unique constraint
-* Safe handling of duplicate requests
+- Idempotency-Key based request handling
+- SHA-256 request fingerprinting
+- Database-level unique constraints
+- Duplicate request detection
+- Safe handling of concurrent idempotency requests
 
-### Failure & Retry
+### 4. Security
 
-* Transaction rollback on failures
-* Retry of transient failures using fresh transactions
-* Deadlock/retry handling
-* Safe recovery of pending transfers
+- JWT-based authentication
+- Access token validation
+- Refresh token mechanism
+- Role-Based Access Control (RBAC)
+- Method-level authorization
+- Secured API endpoints
+- Authentication and authorization enforcement
 
-### Transactional Outbox
+### 5. Failure Recovery & Retry
 
-* Business state and outbox event committed atomically
-* Multiple workers using PostgreSQL `SKIP LOCKED`
-* Stale-event recovery
-* At-least-once delivery semantics
+- Transaction rollback on failures
+- Retry of transient failures using fresh transactions
+- Deadlock and retry handling
+- Recovery of pending transfers
+- Failure handling for asynchronous processing
 
-### Audit & Ledger
+### 6. Transactional Outbox
 
-* Immutable ledger entries for completed transfers
-* Transactional audit logging
-* Transfer state management:
+- Atomic persistence of business state and outbox events
+- Multiple workers using PostgreSQL `SKIP LOCKED`
+- Stale-event recovery
+- At-least-once delivery semantics
+- Duplicate external delivery handling
+- Reliable asynchronous event processing
+
+### 7. Audit & Ledger
+
+- Immutable ledger entries for completed transfers
+- Transactional audit logging
+- Transfer state management:
+
   `PENDING → COMPLETED / FAILED`
 
-## 🧪 What Was Tested
+## Testing
 
-* Concurrent transfers
-* Concurrent idempotency requests
-* Failure + retry recovery
-* Duplicate transfer execution
-* Deadlocks and retry
-* 200 concurrent requests against the same account
-* Multiple outbox workers
-* Worker failure and stale-event recovery
-* Duplicate external delivery
+Testing focuses on validating business correctness, transaction integrity, security enforcement, concurrency behavior, and failure recovery.
+
+### Testing Technologies
+
+- JUnit 5
+- Mockito
+- Spring Boot Test
+- Testcontainers
+- MockMvc
+
+### Testing Areas
+
+- Unit testing
+- Integration testing
+- Repository and database testing
+- Security and authorization testing
+- Concurrent transaction testing
+- Transaction rollback testing
+- Failure and retry testing
+
+### Implemented Test Scenarios
+
+- Concurrent transfers
+- Concurrent idempotency requests
+- Failure and retry recovery
+- Duplicate transfer execution
+- Deadlocks and retry handling
+- 200 concurrent requests against the same account
+- Multiple outbox workers
+- Worker failure and stale-event recovery
+- Duplicate external delivery
+
+*Additional integration, security, and concurrency test coverage is being developed.*
 
 ## Core Domain
 
@@ -109,24 +185,23 @@ OutboxEvent
 
 ## Running Locally
 
-### Start PostgreSQL
+### 1. Start PostgreSQL
 
 ```bash
 docker compose up -d
 ```
 
-### Configure environment variables
+### 2. Configure Environment Variables
 
-```env
+Configure the following application properties in your local environment.
+
+```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/banking
-spring.datasource.username=your_username
-spring.datasource.password=your_password
+spring.datasource.username=${DB_USERNAME}
+spring.datasource.password=${DB_PASSWORD}
 
 spring.jpa.hibernate.ddl-auto=validate
-
 spring.jpa.show-sql=true
-logging.level.org.hibernate.SQL=DEBUG
-logging.level.org.hibernate.orm.jdbc.bind=TRACE
 
 spring.mail.host=smtp.gmail.com
 spring.mail.port=587
@@ -136,11 +211,16 @@ spring.mail.password=${MAIL_PASSWORD}
 spring.mail.properties.mail.smtp.auth=true
 spring.mail.properties.mail.smtp.starttls.enable=true
 
-outbox.retry.max-attempts: ${OUTBOX_RETRY_MAX_ATTEMPTS:3}
+outbox.retry.max-attempts=${OUTBOX_RETRY_MAX_ATTEMPTS:3}
+
 spring.jpa.open-in-view=false
 ```
 
-### Run
+Configure your JWT secrets and token-related properties using the application's expected configuration keys.
+
+Do not commit actual database credentials, JWT secrets, refresh token secrets, or email credentials.
+
+### 3. Run the Application
 
 ```bash
 ./mvnw spring-boot:run
@@ -148,12 +228,24 @@ spring.jpa.open-in-view=false
 
 Flyway migrations run automatically on startup.
 
-## 💡 What This Project Demonstrates
+### 4. Run Tests
 
-The project focuses on a simple question:
+```bash
+./mvnw test
+```
 
-> **How do you keep financial state correct when requests are concurrent, retried, partially fail, or trigger external side effects?**
+Run the full Maven verification lifecycle:
 
-The main design principles are:
+```bash
+./mvnw verify
+```
 
-**Transactions + Locking + Idempotency + Retry + Outbox + Database Constraints**
+## What This Project Demonstrates
+
+The project focuses on a fundamental backend engineering challenge:
+
+> **How do you build a secure banking transaction system that maintains financial consistency when requests are concurrent, duplicated, retried, partially fail, or trigger external side effects?**
+
+The core engineering principles behind this project are:
+
+**Security + Transactions + Concurrency Control + Idempotency + Retry + Failure Recovery + Transactional Outbox + Automated Testing + Database Constraints**
